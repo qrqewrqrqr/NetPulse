@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>NetPulse | TCP + UDP Network Monitor</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark">N</div>
+        <div>
+          <div class="brand">NetPulse</div>
+          <div class="brand-sub">TCP + UDP 실시간 네트워크 모니터링</div>
+        </div>
+      </div>
+      <div class="top-status"><span class="pulse-dot"></span><span id="connection-label">서버 상태 확인 중</span><span class="top-divider"></span><span id="uptime">UP 0초</span></div>
+    </header>
+
+    <main>
+      <section class="intro-row">
+        <div>
+          <p class="eyebrow">NETWORK OBSERVABILITY / LIVE DEMO</p>
+          <h1>네트워크 상태를 <span>실시간으로</span> 확인하세요.</h1>
+          <p class="intro-copy">UDP로 측정 데이터를 빠르게 수집하고, TCP로 안정적인 제어 명령을 전달합니다.</p>
+        </div>
+        <div class="live-pill"><span class="live-dot"></span> LIVE MONITORING <span id="last-updated">업데이트 대기</span></div>
+      </section>
+
+      <section class="kpi-grid" aria-label="주요 측정값">
+        <article class="kpi-card"><div class="kpi-top"><span>지연 시간</span><span class="kpi-icon purple">↗</span></div><div class="kpi-value" id="latency-value">--<small> ms</small></div><div class="kpi-foot">UDP telemetry · round-trip sample</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>패킷 손실률</span><span class="kpi-icon orange">◌</span></div><div class="kpi-value" id="loss-value">--<small> %</small></div><div class="kpi-foot">측정값 + UDP sequence gap</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>대역폭</span><span class="kpi-icon cyan">⌁</span></div><div class="kpi-value" id="bandwidth-value">--<small> Mbps</small></div><div class="kpi-foot">가상 에이전트 측정 데이터</div></article>
+        <article class="kpi-card"><div class="kpi-top"><span>에이전트 CPU</span><span class="kpi-icon green">▥</span></div><div class="kpi-value" id="cpu-value">--<small> %</small></div><div class="kpi-foot">에이전트 호스트 사용률 샘플</div></article>
+      </section>
+
+      <section class="main-grid">
+        <article class="panel chart-panel">
+          <div class="panel-heading"><div><p class="eyebrow">LIVE TELEMETRY</p><h2>지연 시간 추이</h2></div><div class="legend"><span><i class="legend-dot latency-dot"></i>Latency (ms)</span><span><i class="legend-dot cpu-dot"></i>CPU (%)</span></div></div>
+          <div class="chart-wrap"><canvas id="trend-chart" aria-label="지연 시간과 CPU 추이 그래프"></canvas><div id="chart-empty" class="chart-empty">가상 에이전트를 실행하면 실시간 그래프가 표시됩니다.</div></div>
+          <div class="chart-foot"><span>최근 수신 데이터 최대 180개</span><span id="sample-count">0 samples</span></div>
+        </article>
+
+        <article class="panel diagnostic-panel">
+          <div class="panel-heading"><div><p class="eyebrow">AUTOMATED INSIGHTS</p><h2>상태 진단</h2></div><span class="ai-chip">RULE ENGINE</span></div>
+          <div id="diagnostics" class="diagnostic-list"><div class="diagnostic-empty">측정 데이터를 기다리는 중입니다.</div></div>
+          <p class="panel-note">진단은 설명 가능한 임계치 규칙을 사용합니다. Agentic AI 활용 내역은 프로젝트 문서에 기록되어 있습니다.</p>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel protocol-panel">
+          <div class="panel-heading"><div><p class="eyebrow">DUAL TRANSPORT</p><h2>프로토콜 상태</h2></div><span class="required-tag">TCP + UDP</span></div>
+          <div class="protocol-cards">
+            <div class="protocol-card tcp-card">
+              <div class="protocol-title"><span class="protocol-badge tcp-badge">TCP</span><span id="tcp-state" class="state-label">연결 대기</span></div>
+              <div class="protocol-desc">신뢰성 있는 제어 채널</div>
+              <div class="protocol-stats"><div><strong id="tcp-commands">0 / 0</strong><span>명령 전송 / ACK</span></div><div><strong id="tcp-sessions">0</strong><span>누적 세션</span></div></div>
+              <div class="port-line">TCP PORT <strong id="tcp-port">9101</strong></div>
+            </div>
+            <div class="protocol-card udp-card">
+              <div class="protocol-title"><span class="protocol-badge udp-badge">UDP</span><span class="state-label active">데이터 수신</span></div>
+              <div class="protocol-desc">저지연 텔레메트리 채널</div>
+              <div class="protocol-stats"><div><strong id="udp-packets">0</strong><span>수신 데이터그램</span></div><div><strong id="udp-lost">0</strong><span>추정 시퀀스 손실</span></div></div>
+              <div class="port-line">UDP PORT <strong id="udp-port">9102</strong></div>
+            </div>
+          </div>
+          <div class="protocol-explain"><strong>왜 두 프로토콜을 함께 사용할까요?</strong><p><b>TCP</b>는 명령과 응답의 전달 신뢰성이 중요하고, <b>UDP</b>는 주기적으로 도착하는 최신 측정값을 낮은 지연으로 전달하는 데 적합합니다. UDP는 전송 성공이나 순서를 보장하지 않으므로 이 데모는 sequence 번호로 누락을 추정합니다.</p></div>
+        </article>
+
+        <article class="panel control-panel">
+          <div class="panel-heading"><div><p class="eyebrow">TCP REMOTE CONTROL</p><h2>에이전트 제어</h2></div><span class="control-lock">↔ TCP</span></div>
+          <p class="control-copy">아래 명령은 TCP 연결을 통해 에이전트로 전달되며, 에이전트의 ACK를 받아야 완료됩니다.</p>
+          <label for="interval-select">UDP 측정 전송 간격</label>
+          <div class="control-row"><select id="interval-select"><option value="0.5">0.5초</option><option value="1" selected>1초</option><option value="2">2초</option><option value="3">3초</option><option value="5">5초</option></select><button id="send-command" type="button">TCP 명령 전송 <span>→</span></button></div>
+          <div id="command-result" class="command-result" role="status">에이전트가 TCP로 연결되면 명령을 보낼 수 있습니다.</div>
+          <div class="command-proof"><span class="proof-icon">✓</span><span>전송 후 서버에서 ACK를 확인합니다.</span></div>
+        </article>
+      </section>
+
+      <footer><span>NETPULSE · ASSIGNMENT NO. 4</span><span>UDP telemetry <i>•</i> TCP control <i>•</i> AI-assisted development</span></footer>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
